@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -17,6 +18,7 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 move;
     private Vector3 input;
     private float jumpLast;
+    private bool canJump;
 
     void Awake()
     {
@@ -57,6 +59,10 @@ public class PlayerMovement : MonoBehaviour
         input = Vector3.ClampMagnitude(movementButtons.ReadValue<Vector3>(), 1f);
         move = transform.right * input.x + transform.forward * input.z;
         
+        if (jumpLast <= 0)
+        {
+            canJump = true;
+        }
     }
 
     void FixedUpdate()
@@ -67,8 +73,9 @@ public class PlayerMovement : MonoBehaviour
         velocity.y = rb.linearVelocity.y;
         rb.linearVelocity = velocity;
 
-        if(jumpButton.IsPressed() && jumpLast <= 0)
+        if(jumpButton.IsPressed() && canJump)
         {
+            canJump = false;
             jumpLast = jumpCooldown;
             rb.AddForce(Vector3.up * jumpIntensity, ForceMode.Impulse);
         }
