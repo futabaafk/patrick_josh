@@ -58,6 +58,19 @@ public class PlayerMovement : MonoBehaviour
         jumpLast -= Time.deltaTime;
         input = Vector3.ClampMagnitude(movementButtons.ReadValue<Vector3>(), 1f);
         move = transform.right * input.x + transform.forward * input.z;
+
+        if (!GameState.Instance.playerCanMove)
+        {
+            if (movementButtons.enabled) movementButtons.Disable();  
+            if (jumpButton.enabled) jumpButton.Disable();
+        } 
+        if (GameState.Instance.playerCanMove)
+        {
+            if (!movementButtons.enabled) movementButtons.Enable();
+            if (!jumpButton.enabled) jumpButton.Enable();
+        }
+        //Теперь можно в любом скрипте менять GameState.Instance.playerCanMove = (false/true)
+                                                    //игрок может двигаться лишь когда это значение true
         
         if (jumpLast <= 0)
         {
